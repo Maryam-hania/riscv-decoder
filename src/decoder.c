@@ -48,3 +48,33 @@ static int32_t decode_imm_j(uint32_t raw)
                    (EXTRACT_BITS(raw, 30, 21) <<  1);
     return sign_extend(imm, 21);
 }
+
+/* Master decode function - extracts all fields from raw 32-bit instruction */
+void decode_instruction(uint32_t raw, decoded_instr_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    out->raw    = raw;
+    out->valid  = 1;
+
+    /* Extract common fields present in all instruction formats */
+    out->opcode = EXTRACT_BITS(raw,  6,  0);
+    out->rd     = EXTRACT_BITS(raw, 11,  7);
+    out->funct3 = EXTRACT_BITS(raw, 14, 12);
+    out->rs1    = EXTRACT_BITS(raw, 19, 15);
+    out->rs2    = EXTRACT_BITS(raw, 24, 20);
+    out->funct7 = EXTRACT_BITS(raw, 31, 25);
+
+    /* Decode immediate based on instruction type */
+    switch ((opcode_t)out->opcode) {
+        case OP_R_TYPE:                          break;
+        case OP_I_ARITH:
+        case OP_LOAD:
+        case OP_JALR:   out->imm = decode_imm_i(raw); break;
+        case OP_STORE:  out->imm = decode_imm_s(raw); break;
+        case OP_BRANCH: out->imm = decode_imm_b(raw); break;
+        case OP_LUI:
+        case OP_AUIPC:  out->imm = decode_imm_u(raw); break;
+        case OP_JAL:    out->imm = decode_imm_j(raw); break;
+        default:        out->valid = 0;                break;
+    }
+}
