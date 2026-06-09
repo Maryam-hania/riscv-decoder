@@ -149,3 +149,35 @@ static void print_branch(const decoded_instr_t *d)
     else if (d->funct3 == 0x7) name = "bgeu";
     printf("%-6s x%u, x%u, %d", name, d->rs1, d->rs2, d->imm);
 }
+
+/* Print one decoded instruction in required output format */
+void print_instruction(uint32_t addr, const decoded_instr_t *d)
+{
+    printf("0x%08X  %08X  ", addr, d->raw);
+
+    if (!d->valid) { printf("UNKNOWN\n"); return; }
+
+    switch ((opcode_t)d->opcode) {
+        case OP_R_TYPE:  print_r_type(d);  break;
+        case OP_I_ARITH: print_i_arith(d); break;
+        case OP_LOAD:    print_load(d);    break;
+        case OP_STORE:   print_store(d);   break;
+        case OP_BRANCH:  print_branch(d);  break;
+        case OP_LUI:
+            printf("%-6s x%u, 0x%X", "lui", d->rd, (uint32_t)d->imm >> 12);
+            break;
+        case OP_AUIPC:
+            printf("%-6s x%u, 0x%X", "auipc", d->rd, (uint32_t)d->imm >> 12);
+            break;
+        case OP_JAL:
+            printf("%-6s x%u, %d", "jal", d->rd, d->imm);
+            break;
+        case OP_JALR:
+            printf("%-6s x%u, %d(x%u)", "jalr", d->rd, d->imm, d->rs1);
+            break;
+        default:
+            printf("UNKNOWN");
+            break;
+    }
+    printf("\n");
+}
