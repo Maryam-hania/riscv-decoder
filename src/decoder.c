@@ -114,3 +114,38 @@ static void print_i_arith(const decoded_instr_t *d)
     else
         printf("%-6s x%u, x%u, %d", name, d->rd, d->rs1, d->imm);
 }
+
+/* Load: rd = Memory[rs1 + imm] */
+static void print_load(const decoded_instr_t *d)
+{
+    const char *name = "UNKNOWN";
+    if      (d->funct3 == 0x0) name = "lb";
+    else if (d->funct3 == 0x1) name = "lh";
+    else if (d->funct3 == 0x2) name = "lw";
+    else if (d->funct3 == 0x4) name = "lbu";
+    else if (d->funct3 == 0x5) name = "lhu";
+    printf("%-6s x%u, %d(x%u)", name, d->rd, d->imm, d->rs1);
+}
+
+/* Store: Memory[rs1 + imm] = rs2 */
+static void print_store(const decoded_instr_t *d)
+{
+    const char *name = "UNKNOWN";
+    if      (d->funct3 == 0x0) name = "sb";
+    else if (d->funct3 == 0x1) name = "sh";
+    else if (d->funct3 == 0x2) name = "sw";
+    printf("%-6s x%u, %d(x%u)", name, d->rs2, d->imm, d->rs1);
+}
+
+/* Branch: if (rs1 op rs2) PC += imm */
+static void print_branch(const decoded_instr_t *d)
+{
+    const char *name = "UNKNOWN";
+    if      (d->funct3 == 0x0) name = "beq";
+    else if (d->funct3 == 0x1) name = "bne";
+    else if (d->funct3 == 0x4) name = "blt";
+    else if (d->funct3 == 0x5) name = "bge";
+    else if (d->funct3 == 0x6) name = "bltu";
+    else if (d->funct3 == 0x7) name = "bgeu";
+    printf("%-6s x%u, x%u, %d", name, d->rs1, d->rs2, d->imm);
+}
