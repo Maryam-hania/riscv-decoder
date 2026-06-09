@@ -78,3 +78,39 @@ void decode_instruction(uint32_t raw, decoded_instr_t *out)
         default:        out->valid = 0;                break;
     }
 }
+
+/* R-type: register-register operations */
+static void print_r_type(const decoded_instr_t *d)
+{
+    const char *name = "UNKNOWN";
+    if      (d->funct7 == 0x00 && d->funct3 == 0x0) name = "add";
+    else if (d->funct7 == 0x20 && d->funct3 == 0x0) name = "sub";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x7) name = "and";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x6) name = "or";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x4) name = "xor";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x1) name = "sll";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x5) name = "srl";
+    else if (d->funct7 == 0x20 && d->funct3 == 0x5) name = "sra";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x2) name = "slt";
+    else if (d->funct7 == 0x00 && d->funct3 == 0x3) name = "sltu";
+    printf("%-6s x%u, x%u, x%u", name, d->rd, d->rs1, d->rs2);
+}
+
+/* I-type arithmetic: immediate operations */
+static void print_i_arith(const decoded_instr_t *d)
+{
+    const char *name = "UNKNOWN";
+    if      (d->funct3 == 0x0) name = "addi";
+    else if (d->funct3 == 0x7) name = "andi";
+    else if (d->funct3 == 0x6) name = "ori";
+    else if (d->funct3 == 0x4) name = "xori";
+    else if (d->funct3 == 0x2) name = "slti";
+    else if (d->funct3 == 0x3) name = "sltiu";
+    else if (d->funct3 == 0x1) name = "slli";
+    else if (d->funct3 == 0x5) name = (d->funct7 == 0x20) ? "srai" : "srli";
+
+    if (d->funct3 == 0x1 || d->funct3 == 0x5)
+        printf("%-6s x%u, x%u, %d", name, d->rd, d->rs1, d->imm & 0x1F);
+    else
+        printf("%-6s x%u, x%u, %d", name, d->rd, d->rs1, d->imm);
+}
